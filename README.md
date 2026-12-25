@@ -44,11 +44,13 @@ output, same `rss-box` / `rss-item` CSS hooks — plus:
 | Feeds with exactly one item | item treated as a field list, rendered garbage | normalized to a list |
 | Guid-only items (no link) | PHP 8 array-to-string error | guid used as the link |
 | `error_reporting(0)` | all errors hidden | errors go to the server log, never into the JS |
-| Tests | none | PHPUnit (59 tests) + a 53-scenario Gherkin/Behat unhappy-path suite, incl. live `php -S` end-to-end |
+| Tool pages (`build.php`, `preview.php`, `style.php`, `style_preview.php`) | reflected XSS in every form echo; `style_preview.php` could `include` an attacker-named file | all output escaped; CSS flavors restricted to a fixed whitelist; CSS edit box can no longer `</style>`-break out; pages run warning-free on PHP 8 |
+| `footer` / `nosource.php` | reflected XSS via `$_SERVER['PHP_SELF']`; hardcoded `http://` | escaped; scheme-aware URLs |
+| Tests | none | PHPUnit (59 tests) + a 65-scenario Gherkin/Behat suite of unhappy paths (broken feeds, XSS, XXE, floods, tool pages), incl. live `php -S` end-to-end |
 | Packaging | hand-copied files | composer metadata + CI + `LICENSE` file (GPL-2+, as always) |
 
 Also trims repo cruft (an ancient `.svn` directory, duplicated bootstrap assets left
-as-is on purpose — they only back the legacy demo pages).
+as-is on purpose — they only back the tool pages, which are kept and now hardened).
 
 ## URL parameters
 

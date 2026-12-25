@@ -20,8 +20,16 @@
 // POSTED VARIABLES ---------------------------------------------
 // get PHP variables
 	
-	$feed = $_REQUEST['feed'];
-	$flavor = $_REQUEST['flavor'];
+	if (is_file(__DIR__ . '/vendor/autoload.php')) {
+		require_once __DIR__ . '/vendor/autoload.php';
+	} else {
+		require_once __DIR__ . '/src/Util.php';
+	}
+
+	use Feed2Js\Util;
+
+	$feed = (string) ($_POST['feed'] ?? $_GET['feed'] ?? '');
+	$flavor = (string) ($_POST['flavor'] ?? $_GET['flavor'] ?? '');
 	
 	include 'style/style_pile.php';
 ?>
@@ -44,7 +52,7 @@
 <form method="post" action="style_preview.php" target="sty">
 <h2>Try on a Style Sheet</h2>
 <p><strong>URL</strong> Enter the web address for the RSS Feed to "stylize"; if you do not have one handy, you can use the one below from <a href="http://cogdogblog.com/">CogDogBlog</a>.<br />
-<input type="text" name="feed" size="50" value="<?php if ($feed) {echo urldecode($feed);} else {echo 'http://cogdogblog.com/feed/';}?>"></p>
+<input type="text" name="feed" size="50" value="<?php if ($feed) {echo Util::e($feed);} else {echo 'http://cogdogblog.com/feed/';}?>"></p>
 
 <p><strong>Style Selector</strong><br>
 These are but a  few style varieties to sample- you are invited to modify or create your own. If you have a snazzy, prettier version, please send it our way. For a blank slate, select the "none/template" style.<br>
@@ -59,7 +67,7 @@ These are but a  few style varieties to sample- you are invited to modify or cre
 			$selected = '';
 		}
 	
-		echo "<option value=\"$cname\" $selected>$ctitle</option>";
+		echo '<option value="' . Util::e($cname) . '" ' . $selected . '>' . Util::e($ctitle) . '</option>';
 	}
 ?>
 </select>

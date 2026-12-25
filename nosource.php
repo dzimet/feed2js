@@ -1,8 +1,16 @@
 <?php
 
+if (is_file(__DIR__ . '/vendor/autoload.php')) {
+	require_once __DIR__ . '/vendor/autoload.php';
+} else {
+	require_once __DIR__ . '/src/Util.php';
+}
+
+use Feed2Js\Util;
+
 // function to return the path to the correct directory for the RSS2Js files
 function whatsmypath() {
-	return 'http://' . $_SERVER['SERVER_NAME'] . dirname($_SERVER['PHP_SELF']);
+	return Util::baseUrl() . '/';
 }
 ?>
 

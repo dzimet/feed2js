@@ -162,6 +162,15 @@ final class FeatureContext implements Context
         $this->fetchWidget('?' . str_replace('FEEDPORT', (string) self::$feedPort, $rawQuery));
     }
 
+    #[When('/^I GET the app path "([^"]+)"$/')]
+    public function iGetTheAppPath(string $path): void
+    {
+        $this->reset();
+        $this->response = $this->fetch(
+            'http://127.0.0.1:' . self::$appPort . '/' . ltrim($path, '/')
+        );
+    }
+
     private function buildQuery(): string
     {
         $parts = [];
@@ -179,16 +188,20 @@ final class FeatureContext implements Context
 
     private function fetchWidget(string $query): void
     {
+        $this->response = $this->fetch(
+            'http://127.0.0.1:' . self::$appPort . '/feed2js.php' . $query
+        );
+    }
+
+    /** @return array{body: string, status: int, type: string} */
+    private function fetch(string $url): array
+    {
         $context = stream_context_create(['http' => [
             'timeout' => 40,
             'ignore_errors' => true,
         ]]);
 
-        $body = @file_get_contents(
-            'http://127.0.0.1:' . self::$appPort . '/feed2js.php' . $query,
-            false,
-            $context
-        );
+        $body = @file_get_contents($url, false, $context);
 
         $status = 0;
         $type = '';
@@ -200,7 +213,7 @@ final class FeatureContext implements Context
             }
         }
 
-        $this->response = ['body' => (string) $body, 'status' => $status, 'type' => $type];
+        return ['body' => (string) $body, 'status' => $status, 'type' => $type];
     }
 
     #[Then('/^the response is JavaScript with status (\d+)$/')]
@@ -215,6 +228,29 @@ final class FeatureContext implements Context
 
         if (!str_contains($this->response['type'], 'javascript')) {
             throw new RuntimeException("expected JavaScript content type, got '{$this->response['type']}'");
+        }
+    }
+
+    #[Then('/^the response is HTML with status (\d+)$/')]
+    #[Then('/^the response is HTML$/')]
+    public function theResponseIsHtml(int $status = 200): void
+    {
+        $this->requireResponse();
+
+        if ($this->response['status'] !== $status) {
+            throw new RuntimeException("expected HTTP $status, got {$this->response['status']}");
+        }
+
+        if (!str_contains($this->response['type'], 'html')) {
+            throw new RuntimeException("expected HTML content type, got '{$this->response['type']}'");
+        }
+    }
+
+    #[Then('/^the response is free of PHP diagnostics$/')]
+    public function theResponseIsFreeOfPhpDiagnostics(): void
+    {
+        foreach (['Warning:', 'Deprecated:', 'Fatal error:', 'Notice:'] as $needle) {
+            $this->expectNotInBody($needle, 'PHP diagnostic');
         }
     }
 

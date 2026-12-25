@@ -1,50 +1,55 @@
 <?php
 /*  Feed2JS : RSS Feed to JavaScript
 	build.php
-	
+
 	ABOUT
 	This script can be used to create a form that is useful
 	for creating the JavaScript strings and testing the output
-		
+
 	Developed by Alan Levine
 	http://cogdogblog.com/
-	
+
 	MORE:
 	Part of the Feed2JS package
 	See https://github.com/cogdog/feed2js
 
 */
 
+if (is_file(__DIR__ . '/vendor/autoload.php')) {
+	require_once __DIR__ . '/vendor/autoload.php';
+} else {
+	require_once __DIR__ . '/src/Util.php';
+}
 
-	
+use Feed2Js\Util;
+
 // GET VARIABLES ---------------------------------------------
 // Get variables from input form and set default values
 
-	
-	
-	$src = (isset($_GET['src'])) ? $_GET['src'] : '';
-	$chan = (isset($_GET['chan'])) ? $_GET['chan'] : 'y';
-	$num = (isset($_GET['num'])) ? $_GET['num'] : 0;
-	$desc = (isset($_GET['desc'])) ? $_GET['desc'] : 1;
-	$auth = (isset($_GET['au'])) ? $_GET['au'] : 'n';
-	$date = (isset($_GET['date'])) ? $_GET['date'] : 'n';
-	$tz = (isset($_GET['tz'])) ? $_GET['tz'] : 'feed';
-	$targ = (isset($_GET['targ'])) ? $_GET['targ'] : 'n';
-	$html = (isset($_GET['html'])) ? $_GET['html'] : 'n';
-	$utf = (isset($_GET['utf'])) ? $_GET['utf'] : 'y';
-	$rss_box_id = (isset($_GET['rss_box_id'])) ? $_GET['rss_box_id'] : '';
-	$pc = (isset($_GET['pc'])) ? $_GET['pc'] : 'n';
+	$src = isset($_GET['src']) && is_string($_GET['src']) ? $_GET['src'] : '';
+	$chan = (string) ($_GET['chan'] ?? 'y');
+	$num = (string) ($_GET['num'] ?? 0);
+	$desc = (string) ($_GET['desc'] ?? 1);
+	$auth = (string) ($_GET['au'] ?? 'n');
+	$date = (string) ($_GET['date'] ?? 'n');
+	$tz = (string) ($_GET['tz'] ?? 'feed');
+	$targ = (string) ($_GET['targ'] ?? 'n');
+	$html = (string) ($_GET['html'] ?? 'n');
+	$utf = (string) ($_GET['utf'] ?? 'y');
+	$rss_box_id = (string) ($_GET['css'] ?? $_GET['rss_box_id'] ?? '');
+	$pc = (string) ($_GET['pc'] ?? 'n');
 
-// check for status of submit buttons	
-	$generate = (isset($_GET['generate'])) ? $_GET['generate'] : '';
-	if (isset($generate)) $generate = $_GET['generate'];
+// check for status of submit buttons
+	$generate = isset($_GET['generate']);
 
-// update to full descriptions for html turned on	
-	if ($html=='a') $desc = 0;
+// update to full descriptions for html turned on
+	if ($html == 'a') {
+		$desc = 0;
+	}
 
 // build parameter string for the feed2js url
-	$options = '';	
-	$html_options = '';	
+	$options = '';
+	$html_options = '';
 	if ($chan != 'n') $options .= "&chan=$chan";
 	if ($num != 0) $options .= "&num=$num";
 	if ($desc != 0) $options .= "&desc=$desc";
@@ -57,50 +62,42 @@
 		$options .= '&utf=y';
 		$utf_str = ' charset="UTF-8"'; // extra param for embed code
 	} else {
-	    $utf_str = '';
+		$utf_str = '';
 	}
 	if ($rss_box_id != '') $options .= "&css=$rss_box_id";
 	if ($pc == 'y') $options .= '&pc=y';
 
-
-	
 if ($generate) {
 	// URLs for a preview or a generated feed link
-	
-	// trap for missing src param for the feed, use a dummy one so it gets displayed.
-	if ( empty($src) or (strpos($src, 'http') !==0)  )
-		die('Feed URL missing, incomplete, or not valid for ' . $src . '. Must start with http:// or https:// and be a valid URL');
 
-
-	// test for malicious use of script tages
-	if (strpos($src, '<script>')) {
-		$src = preg_replace("/(\<script)(.*?)(script>)/si", "SCRIPT DELETED", "$src");
-		die("Warning! Attempt to inject javascript detected. Aborted and tracking log updated.");
+	// trap for missing src param for the feed
+	if (empty($src) || !preg_match('#^https?://#i', $src)) {
+		header('Content-Type: text/html; charset=UTF-8');
+		die('Feed URL missing, incomplete, or not valid for ' . Util::e($src) . '. Must start with http:// or https:// and be a valid URL');
 	}
 
-	
-		$my_dir = 'http://' . $_SERVER['SERVER_NAME'] . dirname($_SERVER['PHP_SELF']);
-		
-		$rss_str = "$my_dir/feed2js.php?src=" . urlencode($src) . $options . $html_options;
+	$my_dir = Util::baseUrl();
 
-		$noscript_rss_str = "$my_dir/feed2js.php?src=" . urlencode($src) . $options .  '&html=y';
+	$rss_str = "$my_dir/feed2js.php?src=" . urlencode($src) . $options . $html_options;
 
+	$noscript_rss_str = "$my_dir/feed2js.php?src=" . urlencode($src) . $options . '&html=y';
 }
 
-?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+?><!DOCTYPE html>
 
-<html>
+<html lang="en">
 <head>
+	<meta charset="UTF-8">
 	<title>Build a Feed with Feed2JS</title>
 	<link rel="stylesheet" href="style/main.css" media="all" />
-<script type="text/javascript" language="Javascript">
+<script type="text/javascript">
 <!--
 function query_str(form) {
 
 	// builds a proper query string by extracting Javascript form variables
 	// so we can open a preview in a new window
 	options = encodeURIComponent(form.src.value);
-		
+
 	if (form.chan[4].checked) {
 		options += '&chan=n';
 	} else if (form.chan[3].checked) {
@@ -110,13 +107,13 @@ function query_str(form) {
 	} else if (form.chan[1].checked) {
 		options += '&chan=linkno';
 	}
-	
+
 	if (form.num.value != 0) options += '&num=' + form.num.value;
 	if (form.desc.value != 1 && !form.html[0].checked) options += '&desc=' + form.desc.value;
 
 	if (form.date[0].checked) options += '&date=y';
 	if (form.tz.value != 'feed') options += '&tz=' + form.tz.value;
-	
+
 	if (form.html[0].checked) {
 		options += '&html=a';
 	} else if (form.html[2].checked) {
@@ -125,14 +122,14 @@ function query_str(form) {
 
 
 	options += '&targ=' + form.targ.value;
-	
+
 	if (form.utf.checked) options += '&utf=y';
 	options += '&css=' + form.rss_box_id.value;
-	
+
 	if (form.pc[0].checked) options += '&pc=y';
-	
+
 	if (form.au[0].checked) options += '&au=y';
-	
+
 	return(options);
 
 
@@ -140,7 +137,7 @@ function query_str(form) {
 //-->
 </script>
 
-	<script src="popup.js" type="text/javascript" language="Javascript">
+	<script src="popup.js" type="text/javascript">
 </script>
 
 </head>
@@ -158,10 +155,10 @@ function query_str(form) {
 <p class="first">Below is the code you need to copy and paste to your own web page to include this RSS feed. The NOSCRIPT tag provides a link to a HTML display of the feed for users who may not have JavaScript enabled. </p>
 <form>
 <span class="caption">cut and paste javascript:</span><br><textarea name="t" rows="8" cols="70">
-&lt;script language="JavaScript" src="<?php echo htmlentities($rss_str)?>" <?php echo $utf_str?> type="text/javascript"&gt;&lt;/script&gt;
+&lt;script language="JavaScript" src="<?php echo Util::e($rss_str)?>" <?php echo $utf_str?> type="text/javascript"&gt;&lt;/script&gt;
 
 &lt;noscript&gt;
-&lt;a href="<?php echo htmlentities($noscript_rss_str)?>"&gt;View RSS feed&lt;/a&gt;
+&lt;a href="<?php echo Util::e($noscript_rss_str)?>"&gt;View RSS feed&lt;/a&gt;
 &lt;/noscript&gt;
 </textarea>
 </form>
@@ -173,7 +170,7 @@ function query_str(form) {
 
 <p><strong>URL</strong> Enter the web address of the RSS Feed (must be in http:// or https:// format, not feed://)<br>
 
-<input type="text" name="src" size="50" value="<?php echo $src?>"> <br>
+<input type="text" name="src" size="50" value="<?php echo Util::e($src)?>"> <br>
 <span style="font-size:x-small">Note: Please verify the URL of your feed (make sure it presents raw RSS) and <a href="http://feedvalidator.org/" onClick="window.open('https://validator.w3.org/feed/check.cgi?url=?url=' + encodeURIComponent(document.builder.src.value), 'check'); return false;">check that it is valid</a>  before using this form.</span>
 </p>
 
@@ -188,17 +185,17 @@ function query_str(form) {
 
 
 <p><strong>Show channel?</strong> (yes/linkno/title/titlelinkno/no) Display title and/or description about the publisher of the feed and display link or not (yes=show the title and description; title= display title only, no=do not display anything) <br>
-<input type="radio" name="chan" value="y" <?php if ($chan=='y') echo 'checked="checked"'?> /> title w/ description 
-<input type="radio" name="chan" value="linkno" <?php if ($chan=='linkno') echo 'checked="checked"'?> /> title not linked w/ description 
-<input type="radio" name="chan" value="title" <?php if ($chan=='title') echo 'checked="checked"'?>/> title only 
+<input type="radio" name="chan" value="y" <?php if ($chan=='y') echo 'checked="checked"'?> /> title w/ description
+<input type="radio" name="chan" value="linkno" <?php if ($chan=='linkno') echo 'checked="checked"'?> /> title not linked w/ description
+<input type="radio" name="chan" value="title" <?php if ($chan=='title') echo 'checked="checked"'?>/> title only
 <input type="radio" name="chan" value="titlelinkno" <?php if ($chan=='titlelinkno') echo 'checked="checked"'?>/> title only not linked
 <input type="radio" name="chan" value="n" <?php if ($chan=='n') echo 'checked="checked"'?>/> no</p>
 
 <p><strong>Number of items to display.</strong> Enter the number of items to be displayed (enter 0 to show all available)<br>
-<input type="text" name="num" size="10" value="<?php echo $num?>"></p>
+<input type="text" name="num" size="10" value="<?php echo Util::e($num)?>"></p>
 
 <p><strong>Show/Hide item descriptions? How much?</strong> (0=no descriptions; 1=show full description text; n>1 = display first n characters of description; n=-1 do not link item title, just display item contents)<br>
-<input type="text" name="desc" size="10" value="<?php echo $desc?>"></p>
+<input type="text" name="desc" size="10" value="<?php echo Util::e($desc)?>"></p>
 
 <p><strong>Show item author?</strong> (yes/no) Display the name of an item's author (yes=show the title and description; no=do not display anything) <br>
 <input type="radio" name="au" value="y" <?php if ($auth=='y') echo 'checked="checked"'?> /> yes <input type="radio" name="au" value="n" <?php if ($auth=='n') echo 'checked="checked"'?>/> no</p>
@@ -210,10 +207,10 @@ function query_str(form) {
 <input type="radio" name="date" value="y" <?php if ($date=='y') echo 'checked="checked"'?>/> yes <input type="radio" name="date" value="n" <?php if ($date!='y') echo 'checked="checked"'?> /> no</p>
 
 <p><strong>Time Zone Offset</strong> (+n/-n/'feed') Date and timer are converted to GMT time; to have display in local time, you must enter an offset from your current local time to <strong><?php echo gmdate("r")?> (GMT)</strong>.  If your local time is 5 hours before GMT, enter <code>-5</code>. If your local time is 8 hours past GMT, enter <code>+8</code>. Fractional offsets such as +10:30 must be entered as decimal <code>+10.5</code>. If you prefer to just display the date is recorded in the RSS, use a value = <code>feed</code><br>
-<input type="text" name="tz" size="10" value="<?php echo $tz?>"></p>
+<input type="text" name="tz" size="10" value="<?php echo Util::e($tz)?>"></p>
 
 <p><strong>Target links in the new window?</strong> (n="no, links open the same page", y="yes, open links in a new window", "xxxx" = open links in a frame named 'xxxx', 'popup' = use a <a href="popup.js">JavaScript function</a> <code>popupfeed()</code> to open in new window) <br>
-<input type="text" name="targ" size="10" value="<?php echo $targ?>"></p>
+<input type="text" name="targ" size="10" value="<?php echo Util::e($targ)?>"></p>
 
 <p><strong>UTF-8 Character Encoding</strong><br>  Required for many non-western language web pages and also may help if you see strange characters replacing quotes in your output.<br />
 <input type="checkbox" name="utf" value="y" <?php if ($utf=='y') echo 'checked="checked"'?> /> use UTF-8 character encoding
@@ -225,7 +222,7 @@ function query_str(form) {
 </p>
 
 <p><strong>Custom CSS Class (advanced users)</strong> <br> Use to create different styles for multiple feeds per page. Specify class for content as <code>rss-box-XXXX</code> where XXXX is the value entered below. Style sheets must be created in accordance with <a href="style.php#2style">Feed2JS guidelines</a>.<br>
-<input type="text" name="rss_box_id" size="10" value="<?php echo $rss_box_id?>"></p>
+<input type="text" name="rss_box_id" size="10" value="<?php echo Util::e($rss_box_id)?>"></p>
 
 </form>
 </div>

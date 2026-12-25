@@ -3,40 +3,42 @@
 require_once('feed2js.config.php');
 require_once('Feed.inc.php');
 
-// Get variables from input 
-	
-$src   = (isset($_GET['src']))  ? $_GET['src'] : '';
-$chan  = (isset($_GET['chan'])) ? $_GET['chan'] : 'y';
-$num   = (isset($_GET['num']))  ? $_GET['num'] : 0;
-$desc  = (isset($_GET['desc'])) ? $_GET['desc'] : 1;
-$auth  = (isset($_GET['au']))   ? 'y' : 'n';
-$date  = (isset($_GET['date'])) ? $_GET['date'] : 'n';
-$tz    = (isset($_GET['tz']))   ? $_GET['tz'] : 'feed';
-$targ  = (isset($_GET['targ'])) ? $_GET['targ'] : 'n';
-$html  = (isset($_GET['html'])) ? $_GET['html'] : 'n';
-$utf   = (isset($_GET['utf']))  ? $_GET['utf'] : 'y';
-$rss_box_id = (isset($_GET['rss_box_id'])) ? $_GET['rss_box_id'] : '';
-$pc    = (isset($_GET['pc']))   ? $_GET['pc'] : 'n';
-
-
-// test for malicious use of script tages
-if (strpos($src, '<script>'))
-{
-	$src = preg_replace("/(\<script)(.*?)(script>)/si", "SCRIPT DELETED", "$src");
-	die("Warning! Attempt to inject javascript detected. Aborted and tracking log updated.");
+if (is_file(__DIR__ . '/vendor/autoload.php')) {
+	require_once __DIR__ . '/vendor/autoload.php';
+} else {
+	require_once __DIR__ . '/src/Util.php';
 }
 
-// trap for missing src param for the feed, use a dummy one so it gets displayed.
-if (!$src || (strpos($src, 'http://') !== 0 && strpos($src, 'https://') !== 0))
+use Feed2Js\Util;
+
+// Get variables from input
+
+$src   = isset($_GET['src']) && is_string($_GET['src']) ? $_GET['src'] : '';
+$chan  = (string) ($_GET['chan'] ?? 'y');
+$num   = (string) ($_GET['num'] ?? 0);
+$desc  = (string) ($_GET['desc'] ?? 1);
+$auth  = isset($_GET['au']) ? 'y' : 'n';
+$date  = (string) ($_GET['date'] ?? 'n');
+$tz    = (string) ($_GET['tz'] ?? 'feed');
+$targ  = (string) ($_GET['targ'] ?? 'n');
+$html  = (string) ($_GET['html'] ?? 'n');
+$utf   = (string) ($_GET['utf'] ?? 'y');
+$rss_box_id = (string) ($_GET['css'] ?? $_GET['rss_box_id'] ?? '');
+$pc    = (string) ($_GET['pc'] ?? 'n');
+
+// trap for missing src param for the feed
+if (!$src || !preg_match('#^https?://#i', $src))
 {
+	header('Content-Type: text/html; charset=UTF-8');
 	die('Feed URL missing, incomplete, or not valid. Must start with http:// or https:// and be a valid URL');
 }
 
-// update to full descriptions for html turned on	
+// update to full descriptions for html turned on
 if ($html=='a') $desc = 0;
 
 // build parameter string for the feed2js url
-$options = '';	
+$options = '';
+$html_options = '';
 if ($chan != 'n')
     $options .= "&chan=$chan";
 if ($num  != 0)
@@ -66,20 +68,10 @@ $rss_str = "feed2js.php?src=" . urlencode($src) . $options . $html_options;
 $noscript_rss_str = "feed2js.php?src=" . urlencode($src) . $options .  '&html=y';
 ?>
 
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-        "http://www.w3.org/TR/html4/loose.dtd">
+<!DOCTYPE html>
 <html lang="en">
 <head>
-	<?php 
-	if ($utf== 'y')
-    {
-		echo '<meta http-equiv="content-type" content="text/html; charset=utf-8">';
-	}
-    else
-    {
-		echo '<meta http-equiv="content-type" content="text/html; charset=iso-8859-1">';
-	}
-	?>
+	<meta http-equiv="content-type" content="text/html; charset=<?php echo $utf == 'y' ? 'utf-8' : 'iso-8859-1'?>">
 	<title>Feed Sneak Preview</title>
 	<link rel="stylesheet" href="style/basic1.css">
 
@@ -91,7 +83,7 @@ $noscript_rss_str = "feed2js.php?src=" . urlencode($src) . $options .  '&html=y'
          font-size: 13px; color:#444; margin:0 0 1em;}
     </style>
 
-    <script src="popup.js" type="text/javascript" language="Javascript"></script>
+    <script src="popup.js" type="text/javascript"></script>
 
 </head>
 <body>
@@ -103,9 +95,9 @@ $noscript_rss_str = "feed2js.php?src=" . urlencode($src) . $options .  '&html=y'
             correct content and display, close this window and use the
             <strong>Generate JavaScript</strong> button to create your own web page code.</p>
 
-        <script language="JavaScript" src="<?php echo $rss_str?>"></script>
+        <script language="JavaScript" src="<?php echo Util::e($rss_str)?>"></script>
         <noscript>
-            <a href="<?php echo $noscript_rss_str?>">View Feed</a>
+            <a href="<?php echo Util::e($noscript_rss_str)?>">View Feed</a>
         </noscript>
 
         <div align="center">
@@ -118,4 +110,3 @@ $noscript_rss_str = "feed2js.php?src=" . urlencode($src) . $options .  '&html=y'
     </div>
 </body>
 </html>
-
