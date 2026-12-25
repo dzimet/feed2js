@@ -34,10 +34,10 @@
 	include 'style/style_pile.php';
 ?>
 
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-        "http://www.w3.org/TR/html4/loose.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+	<meta charset="UTF-8">
 	<title>Stylize Your JavaScript RSS Feed</title>
 	<link rel="stylesheet" href="style/main.css" media="all" />
 

@@ -49,11 +49,6 @@
     </style>
     <link href="css/bootstrap-responsive.min.css" rel="stylesheet">
 
-    <!-- HTML5 shim, for IE6-8 support of HTML5 elements -->
-    <!--[if lt IE 9]>
-      <script src="js/html5shiv.js"></script>
-    <![endif]-->
-
   </head>
 
   <body>
@@ -81,24 +76,19 @@
 
       <div class="row-fluid marketing">
       	<h3 id="about">About Feed2JS</h3>
-      	<p>This PHP script will take an RSS feed as a value of src="...." and return a JavaScript file that can be linked remotely from any other web page. Output includes site title, link, and description as well as item site, link, and description with these outouts contolled by extra parameters.</p>
+      	<p>This PHP script will take an RSS feed as a value of src="...." and return a JavaScript file that can be linked remotely from any other web page. Output includes site title, link, and description as well as item site, link, and description with these outputs controlled by extra parameters.</p>
       </div>
 
       <hr>
 
       <div class="footer">
-        <p><strong>Feed2JS v2.32</strong></p>
-		<p>Feed2JS code is Copyright (C) 2004-<?php echo date("Y")?>  Created by <a href="http://cogdogblog.com/">Alan Levine</a>. Source code available on <a href="https://github.com/cogdog/feed2js">GitHub</a>.</p>
+        <p><strong>Feed2JS</strong> (PHP 8 maintained fork)</p>
+		<p>Feed2JS was created by <a href="http://cogdogblog.com/">Alan Levine</a>; the code is Copyright (C) 2004-<?php echo date("Y")?> and available on <a href="https://github.com/cogdog/feed2js">GitHub</a> (this fork: <a href="https://github.com/dzimet/feed2js">dzimet/feed2js</a>).</p>
 		<p>This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.</p>
 		<p>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details <a href="http://www.gnu.org/licenses/gpl.html">http://www.gnu.org/licenses/gpl.html</a></p>
       </div>
 
     </div> <!-- /container -->
-
-    <!-- Le javascript
-    ================================================== -->
-    <!-- Placed at the end of the document so the pages load faster -->
-    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
 
   </body>
 </html>

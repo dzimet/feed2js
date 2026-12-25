@@ -67,7 +67,7 @@ p, li { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 13px; col
 <textarea name="f" rows="4" cols="60"><?php echo Util::e($my_dir . '/style_preview.php?feed=' . rawurlencode($feed) . '&flavor=' . rawurlencode($flavor))?></textarea>
 </form>
 
-<script language="JavaScript" src="<?php echo Util::e($rss_str)?>"></script>
+<script src="<?php echo Util::e($rss_str)?>"></script>
 <noscript>
 <a href="<?php echo Util::e($rss_str)?>">View Feed</a>
 </noscript>

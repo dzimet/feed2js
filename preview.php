@@ -95,7 +95,7 @@ $noscript_rss_str = "feed2js.php?src=" . urlencode($src) . $options .  '&html=y'
             correct content and display, close this window and use the
             <strong>Generate JavaScript</strong> button to create your own web page code.</p>
 
-        <script language="JavaScript" src="<?php echo Util::e($rss_str)?>"></script>
+        <script src="<?php echo Util::e($rss_str)?>"></script>
         <noscript>
             <a href="<?php echo Util::e($noscript_rss_str)?>">View Feed</a>
         </noscript>

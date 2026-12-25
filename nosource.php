@@ -19,8 +19,7 @@ function whatsmypath() {
 <html>
 <head>
 	<title>No XML Source</title>
-<style type="text/css" >
-<!--
+<style type="text/css">
 A:link {color: #002244;}
 A:visited {color: #663300;}
 body {background-color:#D8D9D5; padding:0; margin:0;}
@@ -28,7 +27,6 @@ body {background-color:#D8D9D5; padding:0; margin:0;}
 h1 { font-family: Courier, "Courier New", monospaced; font-size: xx-large; margin-bottom:0;}     
 p {font-family: Georgia, Bookman, "Times New Roman", Times, serif; line-height:150%;}
 .blurb { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: x-small; color:#933; margin:1em 5%;}
--->
 </style>
 </head>
 <body>
