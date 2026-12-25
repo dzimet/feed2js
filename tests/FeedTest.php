@@ -79,6 +79,15 @@ final class FeedTest extends TestCase
         $this->assertSame('Only item', $rss['item']['title']);
     }
 
+    public function testBomPrefixedFeedParses(): void
+    {
+        $xml = "\xEF\xBB\xBF" . file_get_contents(__DIR__ . '/fixtures/rss2.xml');
+
+        $rss = Feed::fromString($xml)->toArray();
+
+        $this->assertSame('The Example Feed', $rss['title']);
+    }
+
     public function testMalformedXmlThrowsFeedException(): void
     {
         $this->expectException(FeedException::class);

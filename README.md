@@ -17,8 +17,9 @@ No database, no build step — drop the files on any PHP web host.
 
 ## Requirements
 
-PHP **8.1+** with `simplexml` and `dom` (and `curl` if you like it faster).
-Runs on PHP 8.4 and 8.5, verified in CI.
+PHP **8.4+** with `simplexml` and `dom` (and `curl` if you like it faster).
+Modern PHP throughout — enums, readonly classes, match expressions. Verified
+on PHP 8.4 and 8.5 in CI.
 
 ## What this fork changes
 
@@ -27,7 +28,7 @@ output, same `rss-box` / `rss-item` CSS hooks — plus:
 
 | Area | Before | Now |
 | --- | --- | --- |
-| PHP | "will not run under PHP 8" | 8.1–8.5, tests green in strict mode |
+| PHP | "will not run under PHP 8" | 8.4+ — enums, readonly classes, match, property guards |
 | Malformed feeds | fatal `FeedException` after the rss-php swap | graceful JS error message |
 | HTML pages as feed URL | uncaught parse error | graceful JS error message |
 | Feed URLs with query strings | query string silently stripped | preserved |

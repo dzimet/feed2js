@@ -3,7 +3,7 @@
         'name' => 'dzimet/feed2js',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '8773599def1c3da8b5da48aca23002f762e8061a',
+        'reference' => '72a838dd7c5f95c70a911b8202a6799549570576',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'dzimet/feed2js' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '8773599def1c3da8b5da48aca23002f762e8061a',
+            'reference' => '72a838dd7c5f95c70a911b8202a6799549570576',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

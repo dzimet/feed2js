@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Feed2Js\Tests;
 
 use Feed;
+use Feed2Js\ChanMode;
+use Feed2Js\HtmlMode;
 use Feed2Js\Options;
 use Feed2Js\Renderer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -40,7 +42,7 @@ final class RendererTest extends TestCase
     {
         $js = $this->renderer->render(
             $this->feed('rss2.xml'),
-            new Options(chan: 'y')
+            new Options(chan: ChanMode::Full)
         );
 
         $this->assertStringContainsString('The Example Feed</a>', $js);
@@ -48,7 +50,7 @@ final class RendererTest extends TestCase
     }
 
     #[DataProvider('chanModes')]
-    public function testChanModes(string $chan, string $mustContain, ?string $mustNotContain): void
+    public function testChanModes(ChanMode $chan, string $mustContain, ?string $mustNotContain): void
     {
         $js = $this->renderer->render($this->feed('rss2.xml'), new Options(chan: $chan));
 
@@ -62,10 +64,10 @@ final class RendererTest extends TestCase
     public static function chanModes(): array
     {
         return [
-            'full' => ['y', 'href="https://example.test/"', null],
-            'title' => ['title', 'The Example Feed</a>', 'Example & friends'],
-            'titlelinkno' => ['titlelinkno', '<p class="rss-title">The Example Feed</p>', 'href="https://example.test/"'],
-            'linkno' => ['linkno', '<p class="rss-title">The Example Feed<br />', 'href="https://example.test/"'],
+            'full' => [ChanMode::Full, 'href="https://example.test/"', null],
+            'title' => [ChanMode::Title, 'The Example Feed</a>', 'Example & friends'],
+            'titlelinkno' => [ChanMode::TitleLinkNo, '<p class="rss-title">The Example Feed</p>', 'href="https://example.test/"'],
+            'linkno' => [ChanMode::LinkNo, '<p class="rss-title">The Example Feed<br />', 'href="https://example.test/"'],
         ];
     }
 
@@ -128,7 +130,7 @@ final class RendererTest extends TestCase
     {
         $js = $this->renderer->render(
             $this->feed('rss2.xml'),
-            new Options(desc: 1, html: 'p')
+            new Options(desc: 1, html: HtmlMode::Paragraph)
         );
 
         $this->assertStringContainsString('Plain second<br />description', $js);
@@ -185,7 +187,7 @@ final class RendererTest extends TestCase
 
     public function testAtomChannelUsesAlternateLinkAndSubtitle(): void
     {
-        $js = $this->renderer->render($this->feed('atom10.xml'), new Options(chan: 'y'));
+        $js = $this->renderer->render($this->feed('atom10.xml'), new Options(chan: ChanMode::Full));
 
         $this->assertStringContainsString('href="https://atom.example.test/"', $js);
         $this->assertStringContainsString('An atom feed', $js);
@@ -269,5 +271,46 @@ final class RendererTest extends TestCase
 
         $this->assertStringContainsString('allowed only', $js);
         $this->assertStringContainsString('.example.org', $js);
+    }
+
+    public function testJavaScriptSchemeItemLinkIsBlocked(): void
+    {
+        $feed = Feed::fromString(str_replace(
+            'https://example.test/second',
+            'javascript:alert(1)',
+            file_get_contents(__DIR__ . '/fixtures/rss2.xml')
+        ))->toArray();
+
+        $js = $this->renderer->render($feed, new Options());
+
+        $this->assertStringNotContainsString('javascript:', $js);
+    }
+
+    public function testGuidTakesOverWhenLinkSchemeBlocked(): void
+    {
+        $feed = Feed::fromString(str_replace(
+            'https://example.test/second',
+            'data:text/html,<script>alert(1)</script>',
+            file_get_contents(__DIR__ . '/fixtures/rss2.xml')
+        ))->toArray();
+
+        $js = $this->renderer->render($feed, new Options());
+
+        $this->assertStringNotContainsString('data:', $js);
+        $this->assertStringContainsString('href="urn:uuid:1234"', $js);
+    }
+
+    public function testJavaScriptSchemeChannelLinkIsBlocked(): void
+    {
+        $feed = Feed::fromString(str_replace(
+            '<link>https://example.test/</link>',
+            '<link>javascript:alert(document.domain)</link>',
+            file_get_contents(__DIR__ . '/fixtures/rss2.xml')
+        ))->toArray();
+
+        $js = $this->renderer->render($feed, new Options(chan: ChanMode::Full));
+
+        $this->assertStringNotContainsString('javascript:', $js);
+        $this->assertStringContainsString('<p class="rss-title"><a class="rss-title" href=""', $js);
     }
 }

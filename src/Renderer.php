@@ -16,27 +16,24 @@ final class Renderer
     {
         $str = "document.write('<div class=\"rss-box" . $o->boxId . "\">');\n";
 
-        $link = self::checkLink($rss['link'] ?? '');
+        $link = self::safeUrl(self::checkLink($rss['link'] ?? ''));
         $title = addslashes(self::stripReturns(self::checkArray($rss['title'] ?? '')));
         $description = addslashes(self::stripReturns(strip_tags(self::checkArray(
             $rss['description'] ?? $rss['subtitle'] ?? ''
         ))));
 
-        if ($o->chan === 'y') {
-            $str .= "document.write('<p class=\"rss-title\"><a class=\"rss-title\" href=\"" .
-                trim($link) . '"' . $o->targetWindow . '>' . $title .
-                "</a><br /><span class=\"rss-item\">" . $description .
-                "</span></p>');\n";
-        } elseif ($o->chan === 'title') {
-            $str .= "document.write('<p class=\"rss-title\"><a class=\"rss-title\" href=\"" .
-                trim($link) . '"' . $o->targetWindow . '>' . $title .
-                "</a></p>');\n";
-        } elseif ($o->chan === 'titlelinkno') {
-            $str .= "document.write('<p class=\"rss-title\">" . $title . "</p>');\n";
-        } elseif ($o->chan === 'linkno') {
-            $str .= "document.write('<p class=\"rss-title\">" . $title .
-                "<br /><span class=\"rss-item\">" . $description . "</span></p>');\n";
-        }
+        $header = match ($o->chan) {
+            ChanMode::Off => '',
+            ChanMode::Full => "document.write('<p class=\"rss-title\"><a class=\"rss-title\" href=\"" .
+                $link . '"' . $o->targetWindow . '>' . $title .
+                "</a><br /><span class=\"rss-item\">" . $description . "</span></p>');\n",
+            ChanMode::Title => "document.write('<p class=\"rss-title\"><a class=\"rss-title\" href=\"" .
+                $link . '"' . $o->targetWindow . '>' . $title . "</a></p>');\n",
+            ChanMode::TitleLinkNo => "document.write('<p class=\"rss-title\">" . $title . "</p>');\n",
+            ChanMode::LinkNo => "document.write('<p class=\"rss-title\">" . $title .
+                "<br /><span class=\"rss-item\">" . $description . "</span></p>');\n",
+        };
+        $str .= $header;
 
         $str .= "document.write('<ul class=\"rss-items\">');\n";
 
@@ -140,11 +137,11 @@ final class Renderer
         if ($o->desc !== 0) {
             $myBlurb = $this->itemBlurb($item);
 
-            if ($o->html !== 'a') {
+            if ($o->html !== HtmlMode::Allow) {
                 $myBlurb = strip_tags($myBlurb);
             }
 
-            $linefeed = $o->html === 'p' ? '<br />' : ' ';
+            $linefeed = $o->html === HtmlMode::Paragraph ? '<br />' : ' ';
             if ($o->desc > 1) {
                 $myBlurb = mb_substr($myBlurb, 0, $o->desc, 'UTF-8') . '...';
             }
@@ -157,19 +154,47 @@ final class Renderer
 
     private function resolveItemUrl(array $item): string|false
     {
+        $candidates = [];
+
         if (isset($item['link']) && is_array($item['link'])) {
-            return addslashes((string) ($item['url'] ?? self::checkLink($item['link'])));
+            $candidates[] = (string) ($item['url'] ?? self::checkLink($item['link']));
+        } elseif (isset($item['link'])) {
+            $candidates[] = (string) $item['link'];
         }
 
-        if (!empty($item['link'])) {
-            return addslashes((string) $item['link']);
+        if (isset($item['guid'])) {
+            $candidates[] = (string) self::checkArray($item['guid']);
         }
 
-        if (!empty($item['guid'])) {
-            return addslashes((string) self::checkArray($item['guid']));
+        foreach ($candidates as $candidate) {
+            $safe = self::safeUrl($candidate);
+            if ($safe !== '') {
+                return addslashes($safe);
+            }
         }
 
         return false;
+    }
+
+    /**
+     * Block script-bearing URL schemes (javascript:, data:, vbscript:, ...)
+     * from being emitted into clickable href attributes.
+     */
+    private static function safeUrl(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return '';
+        }
+
+        if (preg_match('#^([a-z][a-z0-9+.-]*):#i', $url, $match) === 1) {
+            $scheme = strtolower($match[1]);
+            if (!in_array($scheme . ':', ['http:', 'https:', 'mailto:', 'ftp:', 'urn:'], true)) {
+                return '';
+            }
+        }
+
+        return $url;
     }
 
     private function formatDate(array $item, Options $o): string

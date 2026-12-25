@@ -259,6 +259,9 @@ class Feed
 	 */
 	private static function parseXml(string $data): SimpleXMLElement
 	{
+		// Tolerate a UTF-8 byte-order mark ahead of the XML declaration.
+		$data = ltrim($data, "\xEF\xBB\xBF");
+
 		try {
 			return new SimpleXMLElement($data, LIBXML_NOWARNING | LIBXML_NOERROR | LIBXML_NOCDATA);
 		} catch (\Exception $e) {

@@ -60,7 +60,8 @@ Feed::$cacheExpire = CACHE_AGE;
 // ERROR CHECKING FOR NO SOURCE -------------------------------
 
 $script_msg = '';
-$src = isset($_GET['src']) ? (string) $_GET['src'] : '';
+$src = $_GET['src'] ?? '';
+$src = is_string($src) ? $src : '';
 
 // Trap for missing/bad src param; use a dummy one so it gets displayed.
 if (
