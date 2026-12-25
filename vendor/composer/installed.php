@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'dzimet/feed2js',
-        'pretty_version' => 'dev-master',
-        'version' => 'dev-master',
-        'reference' => '63317fa7c40919a17419d987c73f375a154da8c0',
+        'pretty_version' => 'dev-main',
+        'version' => 'dev-main',
+        'reference' => '8773599def1c3da8b5da48aca23002f762e8061a',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         'dzimet/feed2js' => array(
-            'pretty_version' => 'dev-master',
-            'version' => 'dev-master',
-            'reference' => '63317fa7c40919a17419d987c73f375a154da8c0',
+            'pretty_version' => 'dev-main',
+            'version' => 'dev-main',
+            'reference' => '8773599def1c3da8b5da48aca23002f762e8061a',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
