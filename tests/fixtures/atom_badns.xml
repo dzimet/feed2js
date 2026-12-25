@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://example.org/wrong-atom-namespace">
+  <title>Fake Atom</title>
+  <link href="https://fake.example.test/"/>
+  <id>urn:fake</id>
+  <updated>2025-12-15T10:00:00Z</updated>
+  <entry><title>Nothing</title><id>urn:fake:1</id><updated>2025-12-15T10:00:00Z</updated></entry>
+</feed>

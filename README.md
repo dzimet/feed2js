@@ -35,12 +35,16 @@ output, same `rss-box` / `rss-item` CSS hooks — plus:
 | `https://` feed URLs | rejected (only `http://` accepted) | accepted |
 | `html=p` mode | newline→`<br />` feature dead since ~2009 (whitespace collapsed first) | actually works |
 | Feed content containing `</script>` | could break out of the host page's script block | neutralized to `<\/script` |
+| Item/channel links with `javascript:` or `data:` schemes | emitted as clickable hrefs (click-based XSS) | scheme allowlist (http/https/mailto/ftp/urn) |
+| XXE / entity-expansion feeds | depended on libxml defaults | external entities never fetched; expansion bombs rejected gracefully |
 | `css=` / `targ=` params | interpolated raw into output | sanitized to `[A-Za-z0-9_-]` |
+| `src[]=...` array query params | crashed on PHP 8 | ignored as non-scalar |
+| `HTTP://` (uppercase scheme) feed URLs | rejected | accepted (schemes are case-insensitive) |
 | Dublin Core (`dc:creator`, `dc:date`) | key layout changed with rss-php swap; author/date silently missing on many feeds | both Magpie-style and rss-php-style keys handled |
 | Feeds with exactly one item | item treated as a field list, rendered garbage | normalized to a list |
 | Guid-only items (no link) | PHP 8 array-to-string error | guid used as the link |
 | `error_reporting(0)` | all errors hidden | errors go to the server log, never into the JS |
-| Tests | none | PHPUnit suite incl. live `php -S` end-to-end tests |
+| Tests | none | PHPUnit (59 tests) + a 53-scenario Gherkin/Behat unhappy-path suite, incl. live `php -S` end-to-end |
 | Packaging | hand-copied files | composer metadata + CI + `LICENSE` file (GPL-2+, as always) |
 
 Also trims repo cruft (an ancient `.svn` directory, duplicated bootstrap assets left
@@ -77,7 +81,9 @@ date format, timezone and optional domain restriction live in `feed2js.config.ph
 
 ```bash
 composer install
-composer test    # PHPUnit: unit + live php -S integration (strict: notices/deprecations fail)
+composer test         # PHPUnit: unit + live php -S integration (strict: notices/deprecations fail)
+composer test:gherkin # Behat: Gherkin suite of unhappy paths (broken feeds, XSS, XXE, floods)
+composer test:all     # both
 ```
 
 Layout: `feed2js.php` (front controller), `src/` (`Options` — the validated query

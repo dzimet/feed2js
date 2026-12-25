@@ -1,8 +1,14 @@
 {
     "name": "dzimet/feed2js",
-    "description": "Embed any RSS feed into a web page with one script tag — the maintained fork of Alan Levine's Feed2JS",
+    "description": "Embed any RSS feed into a web page with one script tag \u2014 the maintained fork of Alan Levine's Feed2JS",
     "type": "library",
-    "keywords": ["rss", "atom", "feed", "javascript", "widget"],
+    "keywords": [
+        "rss",
+        "atom",
+        "feed",
+        "javascript",
+        "widget"
+    ],
     "license": "GPL-2.0-or-later",
     "require": {
         "php": ">=8.4",
@@ -13,10 +19,13 @@
         "ext-curl": "Used to fetch feeds when available"
     },
     "require-dev": {
+        "behat/behat": "^4.1",
         "phpunit/phpunit": "^11.5"
     },
     "autoload": {
-        "classmap": ["Feed.inc.php"],
+        "classmap": [
+            "Feed.inc.php"
+        ],
         "psr-4": {
             "Feed2Js\\": "src/"
         }
@@ -27,7 +36,12 @@
         }
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "test:gherkin": "behat",
+        "test:all": [
+            "@test",
+            "@test:gherkin"
+        ]
     },
     "config": {
         "sort-packages": true

@@ -66,7 +66,7 @@ $src = is_string($src) ? $src : '';
 // Trap for missing/bad src param; use a dummy one so it gets displayed.
 if (
     $src === ''
-    || (!str_starts_with($src, 'http://') && !str_starts_with($src, 'https://'))
+    || preg_match('#^https?://#i', $src) !== 1
 ) {
     $src = 'http://' . ($_SERVER['SERVER_NAME'] ?? 'localhost')
         . dirname((string) ($_SERVER['PHP_SELF'] ?? '/')) . '/nosource.php';
