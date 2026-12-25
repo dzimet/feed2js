@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom Example</title>
+  <subtitle>An atom feed</subtitle>
+  <link rel="alternate" type="text/html" href="https://atom.example.test/"/>
+  <link rel="self" href="https://atom.example.test/feed"/>
+  <updated>2025-12-17T12:00:00Z</updated>
+  <entry>
+    <title>Atom entry one</title>
+    <link rel="alternate" href="https://atom.example.test/one"/>
+    <id>urn:atom:one</id>
+    <published>2025-12-15T10:20:30Z</published>
+    <updated>2025-12-15T11:00:00Z</updated>
+    <author><name>Bob Atom</name></author>
+    <content type="html"><![CDATA[<p>Atom <strong>content</strong> one — longer content for truncation checks.</p>]]></content>
+    <category term="tech"/>
+  </entry>
+  <entry>
+    <title>Atom entry two</title>
+    <link rel="alternate" href="https://atom.example.test/two"/>
+    <id>urn:atom:two</id>
+    <published>2025-12-16T09:00:00Z</published>
+    <summary>Atom summary two.</summary>
+  </entry>
+</feed>

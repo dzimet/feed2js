@@ -1,163 +1,91 @@
-Feed2JS
-============
-by Alan Levine https://cogdogblog.com/
+# Feed2JS — maintained fork
 
-Feed2JS was something I put together in crude PHP back in 2004 as a means of embedding RS feeds into web pages "just by copy/paste." (see [blogged history](https://cogdogblog.com/tag/feed2js/)).  It had a run successful/high uses in late 1990s and early 2000s once housed at http://feed2js.org but is not viable any more given its reliance on the very old Magpie RSS parser and it's code not up to modern PHP and security standards.
+> **This is an actively maintained fork of [Alan Levine's Feed2JS](https://github.com/cogdog/feed2js)**
+> (cogdogblog.com), the copy/paste RSS-to-JavaScript widget from 2004. The original
+> repository was archived in December 2026 and declared "dead"; this fork keeps the
+> classic URL API alive on modern PHP, keeps the GPL license, and gives credit where
+> credit is due. If you are the original author and would like this fork taken down,
+> redirected, or handed off — open an issue and it will be handled respectfully.
 
-As of April 22, 2023 [I am declaring it dead](https://cogdogblog.com/2023/04/calling-feed2js-time-of-death/).
+Embed any RSS/Atom feed into any web page with one script tag:
 
-This directory contains  the last of Feed2JS source code and is now archived. There are much better tools now and I bet folks can ask Claude to make a working version.
-
-
-ABOUT
------
-This PHP script will take an RSS feed as a value of src="...." and return a JavaScript file that can be linked remotely from any other web page. Output includes site title, link, and description as well as item site, link, and description with these outouts contolled by extra parameters.
-
-It will not run inder PHP 8.
-
-CODE
-----
-https://github.com/cogdog/feed2js
- 
-Feed2JS makes use of the Magpie RSS parser from
-http://magpierss.sourceforge.net/
-
-### License
-> GNU General Public License 
-> Copyright (C) 2004-2013 Alan Levine
-> This program is free software; you can redistribute it and/or
-> modify it under the terms of the GNU General Public License
-> as published by the Free Software Foundation; either version 2
-> of the License, or (at your option) any later version.
-
-> This program is distributed in the hope that it will be useful,
-> but WITHOUT ANY WARRANTY; without even the implied warranty of
-> MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-> GNU General Public License for more details
-> http://www.gnu.org/licenses/gpl.html
-
-INSTALLATION
-------------
-
-Get the Latest Source Code now available at https://github.com/cogdog/feed2js
-
-The files provided include:
-
-*   build.php - build page which will allow your web site users to easily generate their proper JavaScript that works from your installation of Feed2JS.
-*   feed2js_config.php - local configuration, set the file paths for Magpie, etc.
-*   feed2js.php - the main workhorse script; see below for configuration details.
-*   feed2js.inc - another version that you can access from the same server using a PHP include method rather than JavaScript.
-*   footer - text for footer on Feed2JS web pages
-*   magpie (directory) - latest version of MagpieRSS (http://magpierss.sourceforge.net/)
-*   magpie_debug.php - test script if you have trouble setting up Magpie (best to remove from server if it works OK)
-*   magpie_simple.php - demo page for magpie
-*   nosource.php - a simple error file if the script is not provided an URL for the RSS feed.
-*   popup.js - external Javascript library to enable links to appear in JavaScript generated window.
-*   preview.php - used to generate previews from the build form.
-*   styles (directory) - sample style sheets used for the preview feature of the build script.
-*   style_preview.php - generates the styled previews
-*   style.php - a version of our style tool which will allow your web site users to select and modify CSS styles for their feeds.
-
-
-### Directory structure
-
-```
-(main server directory)
-
-/feed2js
-  feed2js.php
-     :
-     :
-
-  /magpie
-	/extlib  
-	  Snoopy.class.inc
-	rss_cache.inc
-	rss_fetch.inc
-	rss_parse.inc
-	rss_utils.inc
-	/cache
-	/cache-utf8
-```
-	
-The "extlib" directory contains the a library file required by magpie "Snoopy.class.inc".
-
-Inside the magpie directory are 2 directories named cache and cache_utf8 to store the cache files used by Magpie (the second are for RSS feeds that use UTF8 encoding). Make sure you change the permissions on both of these directories to be world writable with unix commands 
-
-```
-chmod 0777 cache  
-chmod 0777 cache_utf8
-```
-	
-Before going further, you may want to run the magpie test file, magpie_debug.php. If you keep this file in  /feed2js and keep the magpie files in its own subdirectory as provided in the download, there should be no edits required to make this work. Loading this in a web browser, e.g. http://www.mydomain.org/feed/magpie_debug.php will test your magpie installation.
-
-Check if there are PHP errors-- PHP warnings are not a problem and are ignored by the main script.
-
-If Magpie works okay, you are ready to configure the feed2js_config.php file. Look for the section labeled "INCLUDES" where you must define the correct paths for the Magpie files, the cache directory, and the time setting for having cache files expire, in seconds. the default is 60*60 or one hour. The default settings will work if you store the magpie directory inside the same directory as feed2js.php. This means that you do not have to make any changes to it.
-
-```php
-// MAGPIE SETUP ----------------------------------------------------
-// Define path to Magpie files and load library
-// The easiest setup is to put the 4 Magpie include
-// files in the same directory:
-// define('MAGPIE_DIR', './magpie/')
-
-// Otherwise, provide a full valid file path to the directory
-// where magpie sites
-define('MAGPIE_DIR', './magpie/');
-
-// access magpie libraries
-require_once(MAGPIE_DIR.'rss_fetch.inc');
-require_once(MAGPIE_DIR.'rss_utils.inc');
-
-// value of 2 optionally show lots of debugging info, 0 for production
-define('MAGPIE_DEBUG', 0);
-
-// Define cache age in seconds.
-define('MAGPIE_CACHE_AGE', 60*60);
+```html
+<script src="https://your-server.example/feed2js.php?src=https://example.com/feed.xml&chan=y&desc=1"></script>
 ```
 
-Some Windows servers do not handle the gmmktime function in line 45- this dynamically determines the server time's offset from GMT. If you see errors on this line, you can edit this line to manually set the time zone offset, e.g.:
-```php
-$tz_offset = -7;
+No database, no build step — drop the files on any PHP web host.
+
+## Requirements
+
+PHP **8.1+** with `simplexml` and `dom` (and `curl` if you like it faster).
+Runs on PHP 8.4 and 8.5, verified in CI.
+
+## What this fork changes
+
+Everything upstream does — same `feed2js.php?src=...` query API, same `document.write`
+output, same `rss-box` / `rss-item` CSS hooks — plus:
+
+| Area | Before | Now |
+| --- | --- | --- |
+| PHP | "will not run under PHP 8" | 8.1–8.5, tests green in strict mode |
+| Malformed feeds | fatal `FeedException` after the rss-php swap | graceful JS error message |
+| HTML pages as feed URL | uncaught parse error | graceful JS error message |
+| Feed URLs with query strings | query string silently stripped | preserved |
+| `https://` feed URLs | rejected (only `http://` accepted) | accepted |
+| `html=p` mode | newline→`<br />` feature dead since ~2009 (whitespace collapsed first) | actually works |
+| Feed content containing `</script>` | could break out of the host page's script block | neutralized to `<\/script` |
+| `css=` / `targ=` params | interpolated raw into output | sanitized to `[A-Za-z0-9_-]` |
+| Dublin Core (`dc:creator`, `dc:date`) | key layout changed with rss-php swap; author/date silently missing on many feeds | both Magpie-style and rss-php-style keys handled |
+| Feeds with exactly one item | item treated as a field list, rendered garbage | normalized to a list |
+| Guid-only items (no link) | PHP 8 array-to-string error | guid used as the link |
+| `error_reporting(0)` | all errors hidden | errors go to the server log, never into the JS |
+| Tests | none | PHPUnit suite incl. live `php -S` end-to-end tests |
+| Packaging | hand-copied files | composer metadata + CI + `LICENSE` file (GPL-2+, as always) |
+
+Also trims repo cruft (an ancient `.svn` directory, duplicated bootstrap assets left
+as-is on purpose — they only back the legacy demo pages).
+
+## URL parameters
+
+| Param | Values | Meaning |
+| --- | --- | --- |
+| `src` | feed URL | **required** RSS/Atom feed (http/https) |
+| `chan` | `n` `y` `title` `titlelinkno` `linkno` | show channel/feed header (default `n`) |
+| `num` | `0`–`n` | max items (`0` = all) |
+| `desc` | `0` `1` `n>1` `-1` | no description / full / truncate to n chars / items without titles |
+| `au` | present = yes | show item author (dc:creator / Atom author) |
+| `date` | present = yes | show item date |
+| `tz` | `feed`, `-10`, `2.5` | print feed's date string, or convert with UTC offset in hours |
+| `targ` | `n` `y` `popup` *framename* | link targets: self / `_blank` / `popupfeed()` / named frame |
+| `html` | `n` `a` `p` | strip HTML / allow HTML / convert newlines to `<br />` |
+| `css` | name | adds `-name` to the `rss-box` CSS class |
+| `pc` | `y` | add Play links for podcast enclosures |
+
+## Installation
+
+Copy the files to any PHP host (classic mode), or:
+
+```bash
+composer require dzimet/feed2js
 ```
- 
-Run a known RSS Feed through your installed version of the build.php page and then test the style editor page.
 
-If you are unable to see a feed previewed from the build page, there is likely a syntax error in feed2js.php. To isolate the problem, generate the JavaScript string, copy the URL that appears in the src="......" portion, and load it in your web browser. Any PHP errors should appear.
+Then point users at `feed2js.php?src=...`. Make `cache/` writable; cache lifetime,
+date format, timezone and optional domain restriction live in `feed2js.config.php`.
 
-LIMITING USE OF YOUR INSTALL
-----------------------------
+## Development
 
-You probably do not want to run a public service of Feed2JS; you can modify the feed2js_config.php file to include a domain to limit use of feeds (e.g. only sites within that domain can use your install). At this time, it is limited to either a single domain or a wildcard for subdomains (this needs to be updated in the code to allow a list of domains)
-
-The default configuration file does not limit the usage to a domain
-
-```php
-// Restrict RSS url to domain
-// Example: www.example.org => allows www.example.org and mywww.example.org
-// Example: .example.org => allows www.example.org and other.example.org
-
-// remove the comment here to activate url restriction
-//$restrict_url = ".example.org";
-
-// comment out this line to activate url restriction
-unset($restrict_url);
+```bash
+composer install
+composer test    # PHPUnit: unit + live php -S integration (strict: notices/deprecations fail)
 ```
 
-Modify it to use the domain you want to limit it:
+Layout: `feed2js.php` (front controller), `src/` (`Options` — the validated query
+API, `Renderer` — the JS generation), `Feed.inc.php` (vendored rss-php fork, BSD).
 
-```php
-// Restrict RSS url to domain
-// Example: www.example.org => allows www.example.org and mywww.example.org
-// Example: .example.org => allows www.example.org and other.example.org
+## History & license
 
-// remove the comment here to activate url restriction
-$restrict_url = ".example.org";
-
-// comment out this line to activate url restriction
-//unset($restrict_url);
-```
-
-See also a different approach for limiting via htaccess
-http://darcynorman.net/2009/03/18/blocking-script-leechers-by-http-referrer/
+Feed2JS was created by **Alan Levine** in 2004 and lived at feed2js.org through the
+blog-decade. It stays licensed **GPL-2.0-or-later**, copyright Alan Levine
+2004–2013 (see [LICENSE](LICENSE)); this fork's modifications carry the same license.
+The feed parser is a modified [rss-php](https://github.com/dg/rss-php) (BSD, David
+Grudl), swapped in for Magpie before the original's archival.

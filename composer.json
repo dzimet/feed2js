@@ -1,0 +1,35 @@
+{
+    "name": "dzimet/feed2js",
+    "description": "Embed any RSS feed into a web page with one script tag — the maintained fork of Alan Levine's Feed2JS",
+    "type": "library",
+    "keywords": ["rss", "atom", "feed", "javascript", "widget"],
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1",
+        "ext-simplexml": "*",
+        "ext-dom": "*"
+    },
+    "suggest": {
+        "ext-curl": "Used to fetch feeds when available"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "classmap": ["Feed.inc.php"],
+        "psr-4": {
+            "Feed2Js\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Feed2Js\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

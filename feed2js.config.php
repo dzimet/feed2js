@@ -34,13 +34,9 @@ $tz_offset = gmmktime(0,0,0,1,1,1970) - mktime(0,0,0,1,1,1970);
 
 // ERROR Handling ------------------------------------------------
 
-// Report all errors except E_NOTICE
-// This is the default value set in php.ini for Apache but often not Windows
-// We recommend changing the value to 0 once your scripts are working
-
-//ini_set('error_reporting', E_ALL^ E_NOTICE);
-
-error_reporting(0);
+// Errors go to the server log, never into the generated JavaScript.
+error_reporting(E_ALL);
+ini_set('display_errors', '0');
 
 // Restrict RSS url to domain
 // Example: www.example.org => allows www.example.org and mywww.example.org
@@ -58,8 +54,10 @@ unset($restrict_url);
 // characters
 function strip_returns ($text, $linefeed=" ")
 {
-	$subquotes = trim( preg_replace( '/\s+/', ' ', $text ) );
-	return preg_replace("(\r\n|\n|\r)", $linefeed, $subquotes);
+	$text = str_replace(array("\r\n", "\r"), "\n", (string) $text);
+	$lines = preg_split('/\n+/', $text);
+	$lines = array_map(function ($line) { return trim(preg_replace('/[ \t]+/', ' ', $line)); }, $lines);
+	return implode($linefeed, $lines);
 }
 
 ?>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://purl.org/atom/ns#">
+  <title>Atom 0.3 Example</title>
+  <tagline>Old style atom</tagline>
+  <link rel="alternate" type="text/html" href="https://atom03.example.test/"/>
+  <modified>2005-01-01T12:00:00Z</modified>
+  <entry>
+    <title>Legacy entry</title>
+    <link rel="alternate" href="https://atom03.example.test/one"/>
+    <id>urn:atom03:one</id>
+    <issued>2004-12-30T08:30:00Z</issued>
+    <created>2004-12-30T08:00:00Z</created>
+    <author><name>Dana Legacy</name></author>
+    <summary mode="escaped">Legacy summary.</summary>
+  </entry>
+</feed>

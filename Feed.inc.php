@@ -23,6 +23,23 @@ class Feed
 
 
 	/**
+	 * Loads a feed from an XML string (RSS or Atom).
+	 * @param  string  feed XML
+	 * @return Feed
+	 * @throws FeedException
+	 */
+	public static function fromString(string $xmlString): self
+	{
+		$xml = self::parseXml($xmlString);
+		if ($xml->channel) {
+			return self::fromRss($xml);
+		} else {
+			return self::fromAtom($xml);
+		}
+	}
+
+
+	/**
 	 * Loads RSS or Atom feed.
 	 * @param  string
 	 * @param  string
@@ -158,7 +175,7 @@ class Feed
 	 * @param  SimpleXMLElement
 	 * @return array
 	 */
-	public function toArray(SimpleXMLElement $xml = null)
+	public function toArray(?SimpleXMLElement $xml = null)
 	{
 		if ($xml === null)
         {
@@ -230,7 +247,23 @@ class Feed
 			throw new FeedException('Cannot load feed.');
 		}
 
-		return new SimpleXMLElement($data, LIBXML_NOWARNING | LIBXML_NOERROR | LIBXML_NOCDATA);
+		return self::parseXml($data);
+	}
+
+
+	/**
+	 * Parses feed XML into a SimpleXMLElement.
+	 * @param  string
+	 * @return SimpleXMLElement
+	 * @throws FeedException
+	 */
+	private static function parseXml(string $data): SimpleXMLElement
+	{
+		try {
+			return new SimpleXMLElement($data, LIBXML_NOWARNING | LIBXML_NOERROR | LIBXML_NOCDATA);
+		} catch (\Exception $e) {
+			throw new FeedException('Cannot parse feed: ' . $e->getMessage(), 0, $e);
+		}
 	}
 
 

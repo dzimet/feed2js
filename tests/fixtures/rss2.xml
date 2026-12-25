@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>The Example Feed</title>
+    <link>https://example.test/</link>
+    <description>Example &amp; friends</description>
+    <language>en</language>
+    <item>
+      <title>Hello &amp; "world" — it's here</title>
+      <link>https://example.test/hello</link>
+      <description><![CDATA[<p>First item with <em>markup</em> &amp; UTF-8: café ☕ long enough to truncate.</p>]]></description>
+      <pubDate>Mon, 15 Dec 2025 10:20:30 +0000</pubDate>
+      <dc:creator>Alice Example</dc:creator>
+      <enclosure url="https://example.test/ep1.mp3" length="123" type="audio/mpeg"/>
+      <enclosure url="https://example.test/ep1.ogg" length="456" type="audio/ogg"/>
+    </item>
+    <item>
+      <title>Second item</title>
+      <link>https://example.test/second</link>
+      <description><![CDATA[Plain second
+description with a line break.]]></description>
+      <pubDate>Tue, 16 Dec 2025 08:00:00 +0000</pubDate>
+      <guid isPermaLink="false">urn:uuid:1234</guid>
+    </item>
+    <item>
+      <description>Titleless item reachable only by guid</description>
+      <guid isPermaLink="false">urn:uuid:no-link</guid>
+    </item>
+  </channel>
+</rss>
